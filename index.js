@@ -1,153 +1,176 @@
 const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d')
 
-canvas.width = 1024
-canvas.height = 576
+// Make canvas responsive
+function resizeCanvas() {
+  canvas.width = window.innerWidth
+  canvas.height = window.innerHeight
+}
+
+// Initial resize
+resizeCanvas()
+
+// Resize on window resize
+window.addEventListener('resize', () => {
+  resizeCanvas()
+})
 
 c.fillRect(0, 0, canvas.width, canvas.height)
 
 const gravity = 0.7
 
-const background = new Sprite({
-  position: {
-    x: 0,
-    y: 0
-  },
-  imageSrc: './img/background.png'
-})
+// Game variables
+let player
+let enemy
+let background
+let shop
+let animationId
+let timer
+let timerId
 
-const shop = new Sprite({
-  position: {
-    x: 600,
-    y: 128
-  },
-  imageSrc: './img/shop.png',
-  scale: 2.75,
-  framesMax: 6
-})
+// Initialize background and shop (responsive positions)
+function initializeBackground() {
+  background = new Sprite({
+    position: {
+      x: 0,
+      y: 0
+    },
+    imageSrc: './img/background.png'
+  })
 
-const player = new Fighter({
-  position: {
-    x: 0,
-    y: 0
-  },
-  velocity: {
-    x: 0,
-    y: 0
-  },
-  offset: {
-    x: 0,
-    y: 0
-  },
-  imageSrc: './img/samuraiMack/Idle.png',
-  framesMax: 8,
-  scale: 2.5,
-  offset: {
-    x: 215,
-    y: 157
-  },
-  sprites: {
-    idle: {
-      imageSrc: './img/samuraiMack/Idle.png',
-      framesMax: 8
+  // Position shop on the ground level (83% of canvas height is ground)
+  const shopScale = 2.75 * (canvas.height / 576)
+  const shopHeight = 64 * shopScale // approximate shop sprite height
+  const groundLevel = canvas.height * 0.83
+  
+  shop = new Sprite({
+    position: {
+      x: canvas.width * 0.58,
+      y: groundLevel - shopHeight
     },
-    run: {
-      imageSrc: './img/samuraiMack/Run.png',
-      framesMax: 8
+    imageSrc: './img/shop.png',
+    scale: shopScale,
+    framesMax: 6
+  })
+}
+
+// Create fighter based on character selection
+function createFighter(characterName, isPlayer1) {
+  const config = characterConfigs[characterName]
+  
+  // Calculate responsive positions
+  const playerStartX = canvas.width * 0.1
+  const enemyStartX = canvas.width * 0.75
+  
+  // Scale the sprite and offset based on screen size
+  const screenScale = canvas.height / 576
+  
+  return new Fighter({
+    position: {
+      x: isPlayer1 ? playerStartX : enemyStartX,
+      y: 0
     },
-    jump: {
-      imageSrc: './img/samuraiMack/Jump.png',
-      framesMax: 2
+    velocity: {
+      x: 0,
+      y: 0
     },
-    fall: {
-      imageSrc: './img/samuraiMack/Fall.png',
-      framesMax: 2
-    },
-    attack1: {
-      imageSrc: './img/samuraiMack/Attack1.png',
-      framesMax: 6
-    },
-    takeHit: {
-      imageSrc: './img/samuraiMack/Take Hit - white silhouette.png',
-      framesMax: 4
-    },
-    death: {
-      imageSrc: './img/samuraiMack/Death.png',
-      framesMax: 6
-    }
-  },
-  attackBox: {
     offset: {
-      x: 100,
-      y: 50
+      x: config.offset.x * screenScale,
+      y: config.offset.y * screenScale
     },
-    width: 160,
-    height: 50
-  }
-})
-
-const enemy = new Fighter({
-  position: {
-    x: 400,
-    y: 100
-  },
-  velocity: {
-    x: 0,
-    y: 0
-  },
-  color: 'blue',
-  offset: {
-    x: -50,
-    y: 0
-  },
-  imageSrc: './img/kenji/Idle.png',
-  framesMax: 4,
-  scale: 2.5,
-  offset: {
-    x: 215,
-    y: 167
-  },
-  sprites: {
-    idle: {
-      imageSrc: './img/kenji/Idle.png',
-      framesMax: 4
+    imageSrc: config.imageSrc,
+    framesMax: config.framesMax,
+    scale: config.scale * screenScale,
+    sprites: {
+      idle: {
+        imageSrc: config.sprites.idle.imageSrc,
+        framesMax: config.sprites.idle.framesMax
+      },
+      run: {
+        imageSrc: config.sprites.run.imageSrc,
+        framesMax: config.sprites.run.framesMax
+      },
+      jump: {
+        imageSrc: config.sprites.jump.imageSrc,
+        framesMax: config.sprites.jump.framesMax
+      },
+      fall: {
+        imageSrc: config.sprites.fall.imageSrc,
+        framesMax: config.sprites.fall.framesMax
+      },
+      attack1: {
+        imageSrc: config.sprites.attack1.imageSrc,
+        framesMax: config.sprites.attack1.framesMax
+      },
+      takeHit: {
+        imageSrc: config.sprites.takeHit.imageSrc,
+        framesMax: config.sprites.takeHit.framesMax
+      },
+      death: {
+        imageSrc: config.sprites.death.imageSrc,
+        framesMax: config.sprites.death.framesMax
+      }
     },
-    run: {
-      imageSrc: './img/kenji/Run.png',
-      framesMax: 8
-    },
-    jump: {
-      imageSrc: './img/kenji/Jump.png',
-      framesMax: 2
-    },
-    fall: {
-      imageSrc: './img/kenji/Fall.png',
-      framesMax: 2
-    },
-    attack1: {
-      imageSrc: './img/kenji/Attack1.png',
-      framesMax: 4
-    },
-    takeHit: {
-      imageSrc: './img/kenji/Take hit.png',
-      framesMax: 3
-    },
-    death: {
-      imageSrc: './img/kenji/Death.png',
-      framesMax: 7
+    attackBox: {
+      offset: {
+        x: config.attackBox.offset.x * screenScale,
+        y: config.attackBox.offset.y * screenScale
+      },
+      width: config.attackBox.width * screenScale,
+      height: config.attackBox.height * screenScale
     }
-  },
-  attackBox: {
-    offset: {
-      x: -170,
-      y: 50
-    },
-    width: 170,
-    height: 50
-  }
-})
+  })
+}
 
-console.log(player)
+// Initialize game with selected characters
+function startGame() {
+  // Initialize background first
+  initializeBackground()
+  
+  // Create fighters based on menu selections
+  player = createFighter(menuState.player1Character, true)
+  enemy = createFighter(menuState.player2Character, false)
+  
+  // Reset health bars
+  gsap.to('#playerHealth', {
+    width: '100%',
+    duration: 0
+  })
+  gsap.to('#enemyHealth', {
+    width: '100%',
+    duration: 0
+  })
+  
+  // Hide display text
+  document.querySelector('#displayText').style.display = 'none'
+  
+  // Reset and start timer
+  timer = 60
+  document.querySelector('#timer').innerHTML = timer
+  decreaseTimer()
+  
+  // Start animation loop
+  animate()
+}
+
+// Reset game state for rematch
+function resetGame() {
+  // Cancel existing animation frame
+  if (animationId) {
+    window.cancelAnimationFrame(animationId)
+  }
+  
+  // Clear existing timer
+  if (timerId) {
+    clearTimeout(timerId)
+  }
+  
+  // Reset key states
+  keys.a.pressed = false
+  keys.d.pressed = false
+  keys.ArrowLeft.pressed = false
+  keys.ArrowRight.pressed = false
+}
 
 const keys = {
   a: {
@@ -164,29 +187,35 @@ const keys = {
   }
 }
 
-decreaseTimer()
-
 function animate() {
-  window.requestAnimationFrame(animate)
+  animationId = window.requestAnimationFrame(animate)
   c.fillStyle = 'black'
   c.fillRect(0, 0, canvas.width, canvas.height)
-  background.update()
-  shop.update()
+  
+  // Only draw if objects exist
+  if (background) background.update()
+  if (shop) shop.update()
+  
   c.fillStyle = 'rgba(255, 255, 255, 0.15)'
   c.fillRect(0, 0, canvas.width, canvas.height)
-  player.update()
-  enemy.update()
+  
+  if (player) player.update()
+  if (enemy) enemy.update()
+
+  if (!player || !enemy) return
 
   player.velocity.x = 0
   enemy.velocity.x = 0
 
-  // player movement
+  // Scale movement speed to screen width
+  const moveSpeed = 5 * (canvas.width / 1024)
 
+  // player movement
   if (keys.a.pressed && player.lastKey === 'a') {
-    player.velocity.x = -5
+    player.velocity.x = -moveSpeed
     player.switchSprite('run')
   } else if (keys.d.pressed && player.lastKey === 'd') {
-    player.velocity.x = 5
+    player.velocity.x = moveSpeed
     player.switchSprite('run')
   } else {
     player.switchSprite('idle')
@@ -201,10 +230,10 @@ function animate() {
 
   // Enemy movement
   if (keys.ArrowLeft.pressed && enemy.lastKey === 'ArrowLeft') {
-    enemy.velocity.x = -5
+    enemy.velocity.x = -moveSpeed
     enemy.switchSprite('run')
   } else if (keys.ArrowRight.pressed && enemy.lastKey === 'ArrowRight') {
-    enemy.velocity.x = 5
+    enemy.velocity.x = moveSpeed
     enemy.switchSprite('run')
   } else {
     enemy.switchSprite('idle')
@@ -267,9 +296,12 @@ function animate() {
   }
 }
 
-animate()
+// Scale jump velocity to screen height
+const jumpVelocity = () => -20 * (canvas.height / 576)
 
 window.addEventListener('keydown', (event) => {
+  if (!player || !enemy) return
+  
   if (!player.dead) {
     switch (event.key) {
       case 'd':
@@ -281,7 +313,7 @@ window.addEventListener('keydown', (event) => {
         player.lastKey = 'a'
         break
       case 'w':
-        player.velocity.y = -20
+        player.velocity.y = jumpVelocity()
         break
       case ' ':
         player.attack()
@@ -300,11 +332,10 @@ window.addEventListener('keydown', (event) => {
         enemy.lastKey = 'ArrowLeft'
         break
       case 'ArrowUp':
-        enemy.velocity.y = -20
+        enemy.velocity.y = jumpVelocity()
         break
       case 'ArrowDown':
         enemy.attack()
-
         break
     }
   }

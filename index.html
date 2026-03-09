@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,115 +12,427 @@
       box-sizing: border-box;
       font-family: 'Press Start 2P', cursive;
     }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
   </style>
 </head>
 <body>
-  <!-- red container div -->
-  <div style="position: relative; display: inline-block">
-    <!-- smaller red container div -->
-    <div
-      style="
-        position: absolute;
-        display: flex;
-        width: 100%;
-        align-items: center;
-        padding: 20px;
-      "
-    >
-      <!-- player health -->
-      <div
-        style="
-          position: relative;
-          width: 100%;
-          display: flex;
-          justify-content: flex-end;
-          border-top: 4px solid white;
-          border-left: 4px solid white;
-          border-bottom: 4px solid white;
-        "
-      >
-        <div style="background-color: red; height: 30px; width: 100%"></div>
-        <div
-          id="playerHealth"
-          style="
-            position: absolute;
-            background: #818cf8;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-          "
-        ></div>
-      </div>
-
-      <!-- timer -->
-      <div
-        id="timer"
-        style="
-          background-color: black;
-          width: 100px;
-          height: 50px;
-          flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          border: 4px solid white;
-        "
-      >
-        10
-      </div>
-      <!-- enemy health -->
-      <div
-        style="
-          position: relative;
-          width: 100%;
-          border-top: 4px solid white;
-          border-bottom: 4px solid white;
-          border-right: 4px solid white;
-        "
-      >
-        <div style="background-color: red; height: 30px"></div>
-        <div
-          id="enemyHealth"
-          style="
-            position: absolute;
-            background: #818cf8;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-          "
-        ></div>
-      </div>
-      <div></div>
+  <!-- START SCREEN MENU -->
+  <div id="startScreen" style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1e1e2e 0%, #2d1b3d 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  ">
+    <h1 style="
+      color: #fff;
+      font-size: 48px;
+      margin-bottom: 20px;
+      text-shadow: 4px 4px 0px #ff0000;
+    ">FIGHTING GAME</h1>
+    
+    <p style="
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 40px;
+    ">Press Start to Begin</p>
+    
+    <button id="startButton" style="
+      background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+      border: 4px solid #fff;
+      color: white;
+      padding: 20px 60px;
+      font-size: 24px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 0 #990000;
+    " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 0 #990000'"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 0 #990000'">
+      START GAME
+    </button>
+    
+    <div style="margin-top: 60px; color: #666; font-size: 12px;">
+      <p>Player 1: W/A/S/D + SPACE</p>
+      <p>Player 2: ARROW KEYS + DOWN ARROW</p>
     </div>
-    <div
-      id="displayText"
-      style="
+  </div>
+
+  <!-- CHARACTER SELECTION SCREEN -->
+  <div id="characterSelect" style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1e1e2e 0%, #2d1b3d 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    overflow-y: auto;
+  ">
+    <h1 style="
+      color: #fff;
+      font-size: 36px;
+      margin-bottom: 40px;
+      text-shadow: 3px 3px 0px #ff0000;
+    ">SELECT YOUR CHARACTER</h1>
+    
+    <div style="display: flex; gap: 60px; margin-bottom: 40px;">
+      <!-- Player 1 Selection -->
+      <div style="text-align: center;">
+        <h2 style="color: #818cf8; margin-bottom: 20px; font-size: 20px;">PLAYER 1</h2>
+        <div id="player1Options" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+          <div class="character-option" data-player="1" data-character="samuraiMack" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #818cf8;
+            background: rgba(129, 140, 248, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#818cf8'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/samuraiMack/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">SAMURAI MACK</p>
+          </div>
+          
+          <div class="character-option" data-player="1" data-character="kenji" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #818cf8;
+            background: rgba(129, 140, 248, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#818cf8'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/kenji/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">KENJI</p>
+          </div>
+          
+          <div class="character-option" data-player="1" data-character="martialHero" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #818cf8;
+            background: rgba(129, 140, 248, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#818cf8'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/martial hero/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">MARTIAL HERO</p>
+          </div>
+          
+          <div class="character-option" data-player="1" data-character="medievalKing" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #818cf8;
+            background: rgba(129, 140, 248, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#818cf8'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/medieval king/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">MEDIEVAL KING</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Player 2 Selection -->
+      <div style="text-align: center;">
+        <h2 style="color: #ff6b6b; margin-bottom: 20px; font-size: 20px;">PLAYER 2</h2>
+        <div id="player2Options" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+          <div class="character-option" data-player="2" data-character="samuraiMack" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#ff6b6b'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/samuraiMack/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">SAMURAI MACK</p>
+          </div>
+          
+          <div class="character-option" data-player="2" data-character="kenji" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#ff6b6b'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/kenji/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">KENJI</p>
+          </div>
+          
+          <div class="character-option" data-player="2" data-character="martialHero" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#ff6b6b'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/martial hero/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">MARTIAL HERO</p>
+          </div>
+          
+          <div class="character-option" data-player="2" data-character="medievalKing" style="
+            width: 180px;
+            height: 230px;
+            border: 4px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+          " onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#fff'"
+             onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#ff6b6b'">
+            <div style="
+              width: 130px;
+              height: 130px;
+              background: url('./img/medieval king/Idle.png') center/contain no-repeat;
+            "></div>
+            <p style="color: #fff; margin-top: 15px; font-size: 14px;">MEDIEVAL KING</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <button id="confirmSelection" style="
+      background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+      border: 4px solid #fff;
+      color: #000;
+      padding: 15px 50px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      opacity: 0.5;
+      pointer-events: none;
+    " disabled>
+      START FIGHT!
+    </button>
+  </div>
+
+  <!-- REMATCH SCREEN (shown after game ends) -->
+  <div id="rematchScreen" style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  ">
+    <h1 id="winnerText" style="
+      color: #fff;
+      font-size: 48px;
+      margin-bottom: 40px;
+      text-shadow: 4px 4px 0px #ff0000;
+    ">PLAYER 1 WINS!</h1>
+    
+    <div style="display: flex; gap: 30px;">
+      <button id="rematchButton" style="
+        background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+        border: 4px solid #fff;
+        color: #000;
+        padding: 20px 50px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      " onmouseover="this.style.transform='scale(1.05)'"
+         onmouseout="this.style.transform='scale(1)'">
+        REMATCH
+      </button>
+      
+      <button id="mainMenuButton" style="
+        background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+        border: 4px solid #fff;
+        color: #fff;
+        padding: 20px 50px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      " onmouseover="this.style.transform='scale(1.05)'"
+         onmouseout="this.style.transform='scale(1)'">
+        MAIN MENU
+      </button>
+    </div>
+  </div>
+
+  <!-- Health bars and timer UI -->
+  <div style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    z-index: 10;
+  ">
+    <!-- player health -->
+    <div style="
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 4px solid white;
+      border-left: 4px solid white;
+      border-bottom: 4px solid white;
+    ">
+      <div style="background-color: red; height: 30px; width: 100%"></div>
+      <div id="playerHealth" style="
         position: absolute;
-        color: white;
-        align-items: center;
-        justify-content: center;
+        background: #818cf8;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+      "></div>
+    </div>
+
+    <!-- timer -->
+    <div id="timer" style="
+      background-color: black;
+      width: 100px;
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      border: 4px solid white;
+      font-size: 16px;
+    ">60</div>
+    
+    <!-- enemy health -->
+    <div style="
+      position: relative;
+      width: 100%;
+      border-top: 4px solid white;
+      border-bottom: 4px solid white;
+      border-right: 4px solid white;
+    ">
+      <div style="background-color: red; height: 30px"></div>
+      <div id="enemyHealth" style="
+        position: absolute;
+        background: #818cf8;
         top: 0;
         right: 0;
         bottom: 0;
         left: 0;
-        display: none;
-      "
-    >
-      Tie
+      "></div>
     </div>
-    <canvas></canvas>
   </div>
+  
+  <!-- Display text for game over -->
+  <div id="displayText" style="
+    position: fixed;
+    color: white;
+    font-size: 48px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    text-shadow: 4px 4px 0px #000;
+  ">Tie</div>
 
-  <script
-    src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"
-    integrity="sha512-H6cPm97FAsgIKmlBA4s774vqoN24V5gSQL4yBTDOY2su2DeXZVhQPxFK4P6GPdnZqM9fg1G3cMv5wD7e6cFLZQ=="
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
-  ></script>
+  <canvas></canvas>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js" integrity="sha512-H6cPm97FAsgIKmlBA4s774vqoN24V5gSQL4yBTDOY2su2DeXZVhQPxFK4P6GPdnZqM9fg1G3cMv5wD7e6cFLZQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/utils.js"></script>
   <script src="js/classes.js"></script>
+  <script src="js/menu.js"></script>
   <script src="index.js"></script>
 </body>
+</html>

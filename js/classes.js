@@ -107,7 +107,7 @@ class Fighter extends Sprite {
     this.attackBox.position.x = this.position.x + this.attackBox.offset.x
     this.attackBox.position.y = this.position.y + this.attackBox.offset.y
 
-    // draw the attack box
+    // draw the attack box (uncomment for debugging)
     // c.fillRect(
     //   this.attackBox.position.x,
     //   this.attackBox.position.y,
@@ -118,11 +118,16 @@ class Fighter extends Sprite {
     this.position.x += this.velocity.x
     this.position.y += this.velocity.y
 
-    // gravity function
-    if (this.position.y + this.height + this.velocity.y >= canvas.height - 96) {
+    // gravity function - adjusted for background image ground level
+    // The background has ground at approximately 83% of canvas height
+    const groundLevel = canvas.height * 0.83
+    
+    if (this.position.y + this.height + this.velocity.y >= groundLevel) {
       this.velocity.y = 0
-      this.position.y = 330
-    } else this.velocity.y += gravity
+      this.position.y = groundLevel - this.height
+    } else {
+      this.velocity.y += gravity
+    }
   }
 
   attack() {
